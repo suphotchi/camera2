@@ -1,156 +1,295 @@
 <!DOCTYPE html>
-<html>
+<html lang="th">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Camera App</title>
+    <!-- Import K2D Font -->
+    <link href="https://fonts.googleapis.com/css2?family=K2D:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+        }
 
-<meta charset="UTF-8">
+        * {
+            box-sizing: border-box;
+            font-family: 'K2D', sans-serif;
+        }
 
-<meta
-  name="viewport"
-  content="width=device-width, initial-scale=1.0">
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-gradient);
+            color: #333;
+        }
 
-<title>Camera App</title>
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: var(--glass-bg);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
 
-<style>
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            background: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: var(--primary-color);
+        }
 
-body{
-  font-family:sans-serif;
-  text-align:center;
-  padding:20px;
-}
+        h2 {
+            margin-top: 0;
+            font-weight: 600;
+            color: #1e293b;
+        }
 
-video,canvas{
-  width:100%;
-  max-width:400px;
-  border-radius:10px;
-}
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
 
-button{
-  padding:12px 20px;
-  margin:10px;
-  font-size:18px;
-}
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
 
-</style>
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
 
+        .camera-container {
+            position: relative;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            aspect-ratio: 4/3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1); /* Mirror effect for selfie */
+        }
+
+        .placeholder-text {
+            color: #666;
+            font-size: 14px;
+            position: absolute;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-start {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .btn-capture {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .status-message {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #059669;
+            display: none;
+        }
+
+        /* Custom Alert Modal */
+        #customAlert {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 1000;
+            border-left: 5px solid #10b981;
+            animation: slideDown 0.5s ease forwards;
+        }
+
+        @keyframes slideDown {
+            from { transform: translate(-50%, -100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+    </style>
 </head>
 
 <body>
 
-<h2>Camera Capture</h2>
+    <div id="customAlert">
+        <span id="alertText">บันทึกสำเร็จ!</span>
+    </div>
 
-<input
-  type="text"
-  id="name"
-  placeholder="ชื่อ">
+    <div class="container">
+        <div class="header-icon">
+            <i data-lucide="camera"></i>
+        </div>
+        <h2>ระบบถ่ายภาพบันทึกข้อมูล</h2>
 
-<br><br>
+        <div class="input-group">
+            <input type="text" id="name" placeholder="กรอกชื่อ-นามสกุล ของท่าน">
+        </div>
 
-<video
-  id="video"
-  autoplay
-  playsinline>
-</video>
+        <div class="camera-container">
+            <div id="videoPlaceholder" class="placeholder-text">
+                <i data-lucide="video-off" style="margin-bottom: 8px;"></i><br>
+                กรุณากดปุ่มเปิดกล้อง
+            </div>
+            <video id="video" autoplay playsinline></video>
+        </div>
 
-<br>
+        <div class="button-group">
+            <button class="btn-start" onclick="startCamera()">
+                <i data-lucide="power"></i> เปิดกล้อง
+            </button>
+            <button class="btn-capture" onclick="capture()">
+                <i data-lucide="aperture"></i> ถ่ายรูป
+            </button>
+        </div>
 
-<button onclick="startCamera()">
-เปิดกล้อง
-</button>
+        <div id="status" class="status-message">กำลังส่งข้อมูลไปยังระบบ...</div>
 
-<button onclick="capture()">
-ถ่ายรูป
-</button>
+        <canvas id="canvas" style="display:none;"></canvas>
+    </div>
 
-<canvas
-  id="canvas"
-  style="display:none;">
-</canvas>
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
 
-<script>
+        const GAS_URL = "https://script.google.com/a/macros/thaimooc.ac.th/s/AKfycbzr7cscfitf3wdE8rdhzn0G9SlHkch4UujJ5IH1Nj_V9ODmXIa3rU88aLAZVCMGXOYtIQ/exec";
+        const video = document.getElementById("video");
+        const statusDiv = document.getElementById("status");
 
-const GAS_URL =
-"https://script.google.com/a/macros/thaimooc.ac.th/s/AKfycbzr7cscfitf3wdE8rdhzn0G9SlHkch4UujJ5IH1Nj_V9ODmXIa3rU88aLAZVCMGXOYtIQ/exec";
+        function showAlert(msg) {
+            const alertBox = document.getElementById("customAlert");
+            document.getElementById("alertText").innerText = msg;
+            alertBox.style.display = "block";
+            setTimeout(() => {
+                alertBox.style.display = "none";
+            }, 3000);
+        }
 
-const video =
-document.getElementById("video");
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: "environment"
+                    },
+                    audio: false
+                });
 
-async function startCamera(){
+                video.srcObject = stream;
+                document.getElementById("videoPlaceholder").style.display = "none";
+            } catch (err) {
+                showAlert("ไม่สามารถเปิดกล้องได้: " + err);
+            }
+        }
 
-  try{
+        async function capture() {
+            const name = document.getElementById("name").value.trim();
+            if (!name) {
+                showAlert("กรุณากรอกชื่อก่อนถ่ายรูป");
+                return;
+            }
 
-    const stream =
-      await navigator
-      .mediaDevices
-      .getUserMedia({
-        video:{
-          facingMode:"environment"
-        },
-        audio:false
-      });
+            if (!video.srcObject) {
+                showAlert("กรุณาเปิดกล้องก่อน");
+                return;
+            }
 
-    video.srcObject = stream;
+            statusDiv.style.display = "block";
+            statusDiv.innerText = "กำลังประมวลผลรูปภาพ...";
 
-  }catch(err){
+            const canvas = document.getElementById("canvas");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
 
-    alert(err);
+            const ctx = canvas.getContext("2d");
+            // Draw without mirror for the actual saved image
+            ctx.drawImage(video, 0, 0);
 
-  }
+            const image = canvas.toDataURL("image/png");
 
-}
+            try {
+                statusDiv.innerText = "กำลังส่งข้อมูลไปยัง Google Sheets...";
+                
+                const res = await fetch(GAS_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        name: name,
+                        image: image
+                    })
+                });
 
-async function capture(){
-
-  const canvas =
-    document.getElementById("canvas");
-
-  canvas.width =
-    video.videoWidth;
-
-  canvas.height =
-    video.videoHeight;
-
-  const ctx =
-    canvas.getContext("2d");
-
-  ctx.drawImage(
-    video,
-    0,
-    0
-  );
-
-  const image =
-    canvas.toDataURL("image/png");
-
-  const name =
-    document.getElementById("name").value;
-
-  //-----------------------------------
-  // SEND TO GAS
-  //-----------------------------------
-
-  const res =
-    await fetch(GAS_URL,{
-
-      method:"POST",
-
-      body:JSON.stringify({
-        name:name,
-        image:image
-      })
-
-    });
-
-  const data =
-    await res.json();
-
-  console.log(data);
-
-  alert("บันทึกสำเร็จ");
-
-}
-
-</script>
+                const data = await res.json();
+                console.log(data);
+                
+                statusDiv.style.display = "none";
+                showAlert("บันทึกข้อมูลเรียบร้อยแล้ว!");
+            } catch (error) {
+                statusDiv.style.display = "none";
+                showAlert("เกิดข้อผิดพลาดในการส่งข้อมูล");
+            }
+        }
+    </script>
 
 </body>
 </html>
